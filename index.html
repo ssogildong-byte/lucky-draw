@@ -34,28 +34,22 @@
       z-index: 1;
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
-      padding: 20px 20px 40px;
-    }
-
-    /* ── HEADER ── */
-    .header {
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      gap: 12px;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
     }
 
+    /* ── TITLE (가운데) ── */
     .header-title {
       display: flex;
       align-items: baseline;
-      gap: 10px;
-      line-height: 1;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 10px;
     }
 
     .title-lucky {
-      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      font-size: clamp(2rem, 5vw, 3.4rem);
       font-weight: 900;
       color: #fff;
       letter-spacing: 2px;
@@ -64,7 +58,7 @@
     }
 
     .title-draw {
-      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      font-size: clamp(2rem, 5vw, 3.4rem);
       font-weight: 900;
       color: #FFE566;
       letter-spacing: 2px;
@@ -72,41 +66,14 @@
       font-style: italic;
     }
 
-    /* ── TABS ── */
-    .tabs { display: flex; gap: 10px; flex-shrink: 0; }
-
-    .tab {
-      padding: 8px 24px;
-      border: 2px solid rgba(255,255,255,0.7);
-      border-radius: 30px;
-      background: transparent;
-      color: rgba(255,255,255,0.75);
-      font-size: 0.9rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      letter-spacing: 1px;
-      transition: all .25s;
-    }
-
-    .tab.active {
-      background: #fff;
-      color: #5c2d91;
-      border-color: #fff;
-      box-shadow: 0 4px 16px rgba(255,255,255,0.25);
-    }
-
-    .tab:hover:not(.active) {
-      background: rgba(255,255,255,0.15);
-      color: #fff;
-    }
-
     /* ── LEGEND ── */
     .legend {
       display: flex;
       flex-wrap: wrap;
       gap: 5px 7px;
-      margin-bottom: 14px;
+      justify-content: center;
+      margin-bottom: 16px;
+      max-width: 860px;
     }
 
     .legend-item {
@@ -122,18 +89,69 @@
       white-space: nowrap;
     }
 
-    /* ── BOARD ── */
+    /* ── BOARD WRAP ── */
     .board-wrap {
-      flex: 1;
+      width: 100%;
+      max-width: 860px;
       background: rgba(255,255,255,0.07);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 18px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 14px;
       box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
     }
 
+    /* ── PAGE NAV (< 1 2 >) ── */
+    .page-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .nav-arrow {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      color: #fff;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all .2s;
+      user-select: none;
+    }
+
+    .nav-arrow:hover { background: rgba(255,255,255,0.3); }
+
+    .nav-nums {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-num {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      color: rgba(255,255,255,0.6);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      user-select: none;
+    }
+
+    .nav-num.active {
+      background: #fff;
+      color: #5c2d91;
+      box-shadow: 0 2px 10px rgba(255,255,255,0.3);
+    }
+
+    .nav-num:hover:not(.active) { color: #fff; }
+
+    /* ── PAGE PANELS ── */
     .page { display: none; }
     .page.active { display: block; }
 
@@ -141,7 +159,7 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
-      gap: 6px;
+      gap: 5px;
       width: 100%;
     }
 
@@ -161,8 +179,8 @@
       font-weight: 900;
     }
 
-    .prize-bg .picon  { font-size: clamp(0.9rem, 2.2vw, 1.5em); display: block; }
-    .prize-bg .plabel { font-size: clamp(0.42rem, 0.9vw, 0.62em); }
+    .prize-bg .picon  { font-size: clamp(0.9rem, 2vw, 1.4em); display: block; }
+    .prize-bg .plabel { font-size: clamp(0.4rem, 0.85vw, 0.6em); }
 
     /* ── POST-IT ── */
     .postit {
@@ -172,7 +190,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(0.55rem, 1.3vw, 0.9rem);
+      font-size: clamp(0.5rem, 1.2vw, 0.85rem);
       font-weight: 700;
       color: rgba(0,0,0,0.55);
       cursor: pointer;
@@ -199,7 +217,7 @@
       bottom: 0; right: 0;
       width: 0; height: 0;
       border-style: solid;
-      border-width: 0 0 12px 12px;
+      border-width: 0 0 11px 11px;
       border-color: transparent transparent rgba(0,0,0,0.13) transparent;
     }
 
@@ -239,8 +257,9 @@
 
     .overlay.open { opacity: 1; pointer-events: all; }
 
+    /* ── NOTEPAD ── */
     .notepad {
-      width: min(360px, 92vw);
+      width: min(320px, 88vw);
       background: #FFFDE7;
       border-radius: 6px 6px 4px 4px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,0,0,0.08);
@@ -253,7 +272,7 @@
 
     .notepad-rings {
       background: linear-gradient(180deg,#c8b8a2 0%,#b0a090 100%);
-      padding: 10px 20px;
+      padding: 8px 16px;
       display: flex;
       justify-content: space-around;
       align-items: center;
@@ -261,7 +280,7 @@
     }
 
     .ring {
-      width: 20px; height: 20px;
+      width: 17px; height: 17px;
       border-radius: 50%;
       border: 3px solid #777;
       background: linear-gradient(135deg,#fff 30%,#ddd 100%);
@@ -269,68 +288,68 @@
     }
 
     .notepad-body {
-      padding: 18px 22px 22px 52px;
+      padding: 14px 20px 20px 46px;
       background-image:
-        linear-gradient(90deg, transparent 38px, #ffb3b3 38px, #ffb3b3 39px, transparent 39px),
-        repeating-linear-gradient(transparent 0px, transparent 31px, #b8d8f8 31px, #b8d8f8 32px);
-      background-position: 0 0, 0 26px;
-      min-height: 230px;
+        linear-gradient(90deg, transparent 34px, #ffb3b3 34px, #ffb3b3 35px, transparent 35px),
+        repeating-linear-gradient(transparent 0px, transparent 29px, #b8d8f8 29px, #b8d8f8 30px);
+      background-position: 0 0, 0 24px;
+      min-height: 200px;
     }
 
     .popup-congrats {
-      font-size: clamp(1.1rem, 4vw, 1.55rem);
+      font-size: clamp(1rem, 3.5vw, 1.3rem);
       font-weight: 900;
       text-align: center;
       color: #e53935;
       letter-spacing: 4px;
-      margin-bottom: 6px;
-      margin-top: 4px;
+      margin-bottom: 4px;
+      margin-top: 2px;
     }
 
-    .popup-divider { border: none; border-top: 1px dashed #ccc; margin: 8px 0; }
+    .popup-divider { border: none; border-top: 1px dashed #ccc; margin: 6px 0; }
 
     .popup-rank {
-      font-size: clamp(1.5rem, 5vw, 2.1rem);
+      font-size: clamp(1.3rem, 4.5vw, 1.9rem);
       font-weight: 900;
       text-align: center;
       color: #222;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
       letter-spacing: 1px;
     }
 
     .popup-icon {
-      font-size: clamp(2rem, 8vw, 3.2rem);
+      font-size: clamp(1.8rem, 7vw, 2.8rem);
       text-align: center;
       display: block;
-      margin: 6px 0 4px;
+      margin: 4px 0 2px;
       filter: drop-shadow(0 3px 6px rgba(0,0,0,0.2));
     }
 
     .popup-prize {
-      font-size: clamp(1rem, 3.5vw, 1.35rem);
+      font-size: clamp(0.95rem, 3vw, 1.2rem);
       font-weight: 700;
       text-align: center;
       color: #333;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .popup-sub {
-      font-size: clamp(0.78rem, 2vw, 0.9rem);
+      font-size: clamp(0.75rem, 2vw, 0.85rem);
       text-align: center;
       color: #777;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       letter-spacing: 1px;
     }
 
     .popup-btn {
       display: block;
       margin: 0 auto;
-      padding: 11px 38px;
+      padding: 9px 32px;
       background: linear-gradient(135deg,#7b2ff7 0%,#f107a3 100%);
       color: #fff;
       border: none;
       border-radius: 30px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
@@ -339,7 +358,7 @@
       transition: transform .15s, box-shadow .15s;
     }
 
-    .popup-btn:hover  { transform: scale(1.05); box-shadow: 0 8px 24px rgba(123,47,247,0.5); }
+    .popup-btn:hover  { transform: scale(1.05); }
     .popup-btn:active { transform: scale(0.97); }
 
     /* ── CONFETTI ── */
@@ -354,38 +373,37 @@
     }
 
     /* ── RESPONSIVE ── */
-    @media (max-width: 640px) {
-      .board-wrap { padding: 10px; border-radius: 12px; }
+    @media (max-width: 600px) {
+      .board-wrap { padding: 8px; }
       .grid { gap: 3px; }
-      .postit::after { border-width: 0 0 9px 9px; }
-      .postit::before { height: 4px; }
-    }
-
-    @media (max-width: 400px) {
-      .grid { gap: 2px; }
-      .tab { padding: 7px 16px; font-size: 0.8rem; }
     }
   </style>
 </head>
 <body>
 
 <div class="wrap">
-  <div class="header">
-    <div class="header-title">
-      <span class="title-lucky">Lucky</span>
-      <span class="title-draw">Draw</span>
-    </div>
-    <div class="tabs">
-      <button class="tab active" data-page="0">1페이지</button>
-      <button class="tab"        data-page="1">2페이지</button>
-    </div>
+  <!-- 타이틀 가운데 -->
+  <div class="header-title">
+    <span class="title-lucky">Lucky</span>
+    <span class="title-draw">Draw</span>
   </div>
+
+  <!-- 상품 안내 -->
   <div class="legend" id="legend"></div>
+
+  <!-- 판 + 페이지 네비 -->
   <div class="board-wrap">
+    <!-- < 1 2 > 네비게이션 -->
+    <div class="page-nav">
+      <div class="nav-arrow" id="nav-prev">&#8249;</div>
+      <div class="nav-nums" id="nav-nums"></div>
+      <div class="nav-arrow" id="nav-next">&#8250;</div>
+    </div>
     <div id="pages"></div>
   </div>
 </div>
 
+<!-- 팝업 -->
 <div class="overlay" id="overlay">
   <div class="notepad">
     <div class="notepad-rings" id="rings"></div>
@@ -443,6 +461,9 @@ const CF_COLORS = [
   '#fff','#f9ca24','#6c5ce7','#fd79a8',
 ];
 
+const TOTAL_PAGES = 2;
+let currentPage = 0;
+
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length-1; i > 0; i--) {
@@ -469,7 +490,7 @@ PRIZES.forEach(p => {
 
 /* Rings */
 const ringsEl = document.getElementById('rings');
-for (let i=0; i<9; i++) {
+for (let i=0; i<8; i++) {
   const r = document.createElement('div');
   r.className = 'ring';
   ringsEl.appendChild(r);
@@ -513,7 +534,9 @@ function createCell(prize, index) {
 
 /* Pages */
 const pagesEl = document.getElementById('pages');
-[makePrizeArray(), makePrizeArray()].forEach((prizes, pi) => {
+const prizeArrays = Array.from({length: TOTAL_PAGES}, makePrizeArray);
+
+prizeArrays.forEach((prizes, pi) => {
   const pageDiv = document.createElement('div');
   pageDiv.className = 'page' + (pi===0 ? ' active' : '');
   pageDiv.dataset.page = pi;
@@ -524,28 +547,39 @@ const pagesEl = document.getElementById('pages');
   pagesEl.appendChild(pageDiv);
 });
 
-/* Tabs */
-document.querySelectorAll('.tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.querySelector(`.page[data-page="${btn.dataset.page}"]`).classList.add('active');
-  });
-});
+/* Page nav  < 1 2 > */
+const navNums = document.getElementById('nav-nums');
+
+function buildNav() {
+  navNums.innerHTML = '';
+  for (let i = 0; i < TOTAL_PAGES; i++) {
+    const num = document.createElement('div');
+    num.className = 'nav-num' + (i === currentPage ? ' active' : '');
+    num.textContent = i + 1;
+    num.addEventListener('click', () => goTo(i));
+    navNums.appendChild(num);
+  }
+}
+
+function goTo(idx) {
+  currentPage = (idx + TOTAL_PAGES) % TOTAL_PAGES;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.page[data-page="${currentPage}"]`).classList.add('active');
+  buildNav();
+}
+
+document.getElementById('nav-prev').addEventListener('click', () => goTo(currentPage - 1));
+document.getElementById('nav-next').addEventListener('click', () => goTo(currentPage + 1));
+buildNav();
 
 /* Popup */
 const overlay = document.getElementById('overlay');
-const prank   = document.getElementById('prank');
-const picon   = document.getElementById('picon');
-const pprize  = document.getElementById('pprize');
-const psub    = document.getElementById('psub');
 
 function showPopup(prize) {
-  prank.textContent  = `${prize.label} 당첨!`;
-  picon.textContent  = prize.icon;
-  pprize.textContent = prize.name;
-  psub.textContent   = RANK_MSGS[prize.rank] || '축하합니다! 🎊';
+  document.getElementById('prank').textContent  = `${prize.label} 당첨!`;
+  document.getElementById('picon').textContent  = prize.icon;
+  document.getElementById('pprize').textContent = prize.name;
+  document.getElementById('psub').textContent   = RANK_MSGS[prize.rank] || '축하합니다! 🎊';
   overlay.classList.add('open');
   if (prize.rank <= 3) launchConfetti(prize.rank);
 }
