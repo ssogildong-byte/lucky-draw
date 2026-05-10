@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🎉 Lucky Draw</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #3a1c6e;
+      background-image: url('bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(30,10,70,0.55) 0%, rgba(10,5,30,0.45) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── LAYOUT ── */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 20px 20px 40px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      line-height: 1;
+    }
+
+    .title-lucky {
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 2px;
+      text-shadow: 0 0 24px rgba(255,220,100,0.9), 0 3px 12px rgba(0,0,0,0.7);
+      font-style: italic;
+    }
+
+    .title-draw {
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      font-weight: 900;
+      color: #FFE566;
+      letter-spacing: 2px;
+      text-shadow: 0 0 24px rgba(255,220,100,0.9), 0 3px 12px rgba(0,0,0,0.7);
+      font-style: italic;
+    }
+
+    /* ── TABS ── */
+    .tabs { display: flex; gap: 10px; flex-shrink: 0; }
+
+    .tab {
+      padding: 8px 24px;
+      border: 2px solid rgba(255,255,255,0.7);
+      border-radius: 30px;
+      background: transparent;
+      color: rgba(255,255,255,0.75);
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all .25s;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #5c2d91;
+      border-color: #fff;
+      box-shadow: 0 4px 16px rgba(255,255,255,0.25);
+    }
+
+    .tab:hover:not(.active) {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+
+    /* ── LEGEND ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 7px;
+      margin-bottom: 14px;
+    }
+
+    .legend-item {
+      background: rgba(255,255,255,0.13);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 20px;
+      padding: 3px 11px;
+      font-size: clamp(0.62rem, 1.3vw, 0.78rem);
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* ── BOARD ── */
+    .board-wrap {
+      flex: 1;
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .cell { position: relative; aspect-ratio: 1; }
+
+    .prize-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2px;
+      line-height: 1.25;
+      font-weight: 900;
+    }
+
+    .prize-bg .picon  { font-size: clamp(0.9rem, 2.2vw, 1.5em); display: block; }
+    .prize-bg .plabel { font-size: clamp(0.42rem, 0.9vw, 0.62em); }
+
+    /* ── POST-IT ── */
+    .postit {
+      position: absolute;
+      inset: 0;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.55rem, 1.3vw, 0.9rem);
+      font-weight: 700;
+      color: rgba(0,0,0,0.55);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transform-origin: top center;
+      will-change: transform;
+      transition: transform .12s, box-shadow .12s;
+    }
+
+    .postit::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      border-radius: 5px 5px 0 0;
+      background: rgba(0,0,0,0.09);
+    }
+
+    .postit::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 0 0 12px 12px;
+      border-color: transparent transparent rgba(0,0,0,0.13) transparent;
+    }
+
+    .postit:not(.peeling):not(.peeled):hover {
+      transform: scale(1.08) rotate(-2deg);
+      box-shadow: 4px 6px 16px rgba(0,0,0,0.4);
+      z-index: 10;
+    }
+
+    @keyframes peelOff {
+      0%   { transform: scale(1) rotate(0deg) translate(0,0); opacity:1; box-shadow: 2px 3px 8px rgba(0,0,0,0.25); }
+      30%  { transform: scale(1.16) rotate(-6deg) translate(-4px,-12px); opacity:1; box-shadow: 8px 14px 30px rgba(0,0,0,0.5); }
+      100% { transform: scale(0.25) rotate(28deg) translate(70px,-160px); opacity:0; box-shadow:none; }
+    }
+
+    .postit.peeling {
+      animation: peelOff 0.58s cubic-bezier(0.4,0,0.2,1) forwards;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .postit.peeled { display: none; }
+
+    /* ── POPUP ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .overlay.open { opacity: 1; pointer-events: all; }
+
+    .notepad {
+      width: min(360px, 92vw);
+      background: #FFFDE7;
+      border-radius: 6px 6px 4px 4px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,0,0,0.08);
+      transform: scale(0.7) translateY(40px) rotate(-2deg);
+      transition: transform 0.42s cubic-bezier(0.175,0.885,0.32,1.275);
+      overflow: hidden;
+    }
+
+    .overlay.open .notepad { transform: scale(1) translateY(0) rotate(0deg); }
+
+    .notepad-rings {
+      background: linear-gradient(180deg,#c8b8a2 0%,#b0a090 100%);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-bottom: 2px solid #9a8a7a;
+    }
+
+    .ring {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 3px solid #777;
+      background: linear-gradient(135deg,#fff 30%,#ddd 100%);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .notepad-body {
+      padding: 18px 22px 22px 52px;
+      background-image:
+        linear-gradient(90deg, transparent 38px, #ffb3b3 38px, #ffb3b3 39px, transparent 39px),
+        repeating-linear-gradient(transparent 0px, transparent 31px, #b8d8f8 31px, #b8d8f8 32px);
+      background-position: 0 0, 0 26px;
+      min-height: 230px;
+    }
+
+    .popup-congrats {
+      font-size: clamp(1.1rem, 4vw, 1.55rem);
+      font-weight: 900;
+      text-align: center;
+      color: #e53935;
+      letter-spacing: 4px;
+      margin-bottom: 6px;
+      margin-top: 4px;
+    }
+
+    .popup-divider { border: none; border-top: 1px dashed #ccc; margin: 8px 0; }
+
+    .popup-rank {
+      font-size: clamp(1.5rem, 5vw, 2.1rem);
+      font-weight: 900;
+      text-align: center;
+      color: #222;
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    .popup-icon {
+      font-size: clamp(2rem, 8vw, 3.2rem);
+      text-align: center;
+      display: block;
+      margin: 6px 0 4px;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.2));
+    }
+
+    .popup-prize {
+      font-size: clamp(1rem, 3.5vw, 1.35rem);
+      font-weight: 700;
+      text-align: center;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .popup-sub {
+      font-size: clamp(0.78rem, 2vw, 0.9rem);
+      text-align: center;
+      color: #777;
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+    }
+
+    .popup-btn {
+      display: block;
+      margin: 0 auto;
+      padding: 11px 38px;
+      background: linear-gradient(135deg,#7b2ff7 0%,#f107a3 100%);
+      color: #fff;
+      border: none;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 6px 18px rgba(123,47,247,0.35);
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .popup-btn:hover  { transform: scale(1.05); box-shadow: 0 8px 24px rgba(123,47,247,0.5); }
+    .popup-btn:active { transform: scale(0.97); }
+
+    /* ── CONFETTI ── */
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 4000; overflow: hidden; }
+
+    .cp { position: absolute; top: -12px; border-radius: 2px; animation: cfFall linear forwards; }
+
+    @keyframes cfFall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .board-wrap { padding: 10px; border-radius: 12px; }
+      .grid { gap: 3px; }
+      .postit::after { border-width: 0 0 9px 9px; }
+      .postit::before { height: 4px; }
+    }
+
+    @media (max-width: 400px) {
+      .grid { gap: 2px; }
+      .tab { padding: 7px 16px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <div class="header-title">
+      <span class="title-lucky">Lucky</span>
+      <span class="title-draw">Draw</span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-page="0">1페이지</button>
+      <button class="tab"        data-page="1">2페이지</button>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="board-wrap">
+    <div id="pages"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="notepad">
+    <div class="notepad-rings" id="rings"></div>
+    <div class="notepad-body">
+      <div class="popup-congrats">🎉 경 축 🎉</div>
+      <hr class="popup-divider">
+      <div class="popup-rank"  id="prank"></div>
+      <span class="popup-icon" id="picon"></span>
+      <div class="popup-prize" id="pprize"></div>
+      <div class="popup-sub"   id="psub"></div>
+      <button class="popup-btn" id="pclose">확  인</button>
+    </div>
+  </div>
+</div>
+
+<div id="confetti"></div>
+
+<script>
+const PRIZES = [
+  { rank:1, label:'1등', name:'액자',         icon:'🖼️',  count:1,
+    bg:'linear-gradient(135deg,#f6d365,#fda085)', tc:'#fff' },
+  { rank:2, label:'2등', name:'티셔츠',       icon:'👕',  count:2,
+    bg:'linear-gradient(135deg,#f093fb,#f5576c)', tc:'#fff' },
+  { rank:3, label:'3등', name:'패브릭포스터',  icon:'🎨',  count:5,
+    bg:'linear-gradient(135deg,#4facfe,#00f2fe)', tc:'#fff' },
+  { rank:4, label:'4등', name:'미니 우치와',  icon:'🪭',  count:10,
+    bg:'linear-gradient(135deg,#43e97b,#38f9d7)', tc:'#fff' },
+  { rank:5, label:'5등', name:'키링',         icon:'🔑',  count:27,
+    bg:'linear-gradient(135deg,#a18cd1,#fbc2eb)', tc:'#333' },
+  { rank:6, label:'6등', name:'핀버튼',       icon:'📌',  count:27,
+    bg:'linear-gradient(135deg,#ffecd2,#fcb69f)', tc:'#333' },
+  { rank:7, label:'7등', name:'엽서',         icon:'💌',  count:28,
+    bg:'linear-gradient(135deg,#d4fc79,#96e6a1)', tc:'#333' },
+];
+
+const POSTIT_COLORS = [
+  '#FFE566','#FFD740','#FFCA28',
+  '#FFAB76','#FF8A65',
+  '#F48FB1','#F06292',
+  '#80DEEA','#4DD0E1',
+  '#A5D6A7','#81C784',
+  '#CE93D8','#BA68C8',
+  '#FFFDE7','#FFF9C4',
+];
+
+const RANK_MSGS = {
+  1:'대박! 1등 당첨!! 🥇',
+  2:'축하해요! 2등 당첨! 🥈',
+  3:'와우! 3등 당첨! 🥉',
+};
+
+const CF_COLORS = [
+  '#FFD700','#FF6B6B','#4ECDC4','#45B7D1',
+  '#96CEB4','#FFEAA7','#DDA0DD','#FF8C94',
+  '#fff','#f9ca24','#6c5ce7','#fd79a8',
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function makePrizeArray() {
+  const arr = [];
+  PRIZES.forEach(p => { for (let k=0; k<p.count; k++) arr.push(p); });
+  return shuffle(arr);
+}
+
+/* Legend */
+const legendEl = document.getElementById('legend');
+PRIZES.forEach(p => {
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  item.textContent = `${p.icon} ${p.label} ${p.name} ${p.count}개`;
+  legendEl.appendChild(item);
+});
+
+/* Rings */
+const ringsEl = document.getElementById('rings');
+for (let i=0; i<9; i++) {
+  const r = document.createElement('div');
+  r.className = 'ring';
+  ringsEl.appendChild(r);
+}
+
+/* Cell */
+function createCell(prize, index) {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+
+  const prizeBg = document.createElement('div');
+  prizeBg.className = 'prize-bg';
+  prizeBg.style.background = prize.bg;
+  prizeBg.style.color = prize.tc;
+  prizeBg.innerHTML = `<span class="picon">${prize.icon}</span><span class="plabel">${prize.label}</span>`;
+
+  const postit = document.createElement('div');
+  postit.className = 'postit';
+  postit.style.background = POSTIT_COLORS[Math.floor(Math.random()*POSTIT_COLORS.length)];
+  postit.style.boxShadow = '2px 3px 7px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.5)';
+  postit.textContent = index + 1;
+
+  let activated = false;
+  const reveal = () => {
+    if (activated) return;
+    activated = true;
+    postit.classList.add('peeling');
+    postit.addEventListener('animationend', () => {
+      postit.classList.add('peeled');
+      showPopup(prize);
+    }, { once: true });
+  };
+
+  postit.addEventListener('click', reveal);
+  postit.addEventListener('touchend', e => { e.preventDefault(); reveal(); }, { passive: false });
+
+  cell.appendChild(prizeBg);
+  cell.appendChild(postit);
+  return cell;
+}
+
+/* Pages */
+const pagesEl = document.getElementById('pages');
+[makePrizeArray(), makePrizeArray()].forEach((prizes, pi) => {
+  const pageDiv = document.createElement('div');
+  pageDiv.className = 'page' + (pi===0 ? ' active' : '');
+  pageDiv.dataset.page = pi;
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  prizes.forEach((prize, i) => grid.appendChild(createCell(prize, i)));
+  pageDiv.appendChild(grid);
+  pagesEl.appendChild(pageDiv);
+});
+
+/* Tabs */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelector(`.page[data-page="${btn.dataset.page}"]`).classList.add('active');
+  });
+});
+
+/* Popup */
+const overlay = document.getElementById('overlay');
+const prank   = document.getElementById('prank');
+const picon   = document.getElementById('picon');
+const pprize  = document.getElementById('pprize');
+const psub    = document.getElementById('psub');
+
+function showPopup(prize) {
+  prank.textContent  = `${prize.label} 당첨!`;
+  picon.textContent  = prize.icon;
+  pprize.textContent = prize.name;
+  psub.textContent   = RANK_MSGS[prize.rank] || '축하합니다! 🎊';
+  overlay.classList.add('open');
+  if (prize.rank <= 3) launchConfetti(prize.rank);
+}
+
+function closePopup() {
+  overlay.classList.remove('open');
+  setTimeout(() => { document.getElementById('confetti').innerHTML = ''; }, 1600);
+}
+
+document.getElementById('pclose').addEventListener('click', closePopup);
+overlay.addEventListener('click', e => { if (e.target===overlay) closePopup(); });
+
+/* Confetti */
+function launchConfetti(rank) {
+  const count = rank===1 ? 100 : rank===2 ? 70 : 45;
+  const cf = document.getElementById('confetti');
+  for (let i=0; i<count; i++) {
+    const p = document.createElement('div');
+    p.className = 'cp';
+    const size = 6 + Math.random()*9;
+    p.style.cssText = `
+      left:${Math.random()*100}vw;
+      width:${size}px; height:${size}px;
+      background:${CF_COLORS[Math.floor(Math.random()*CF_COLORS.length)]};
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation-delay:${Math.random()*0.7}s;
+      animation-duration:${1+Math.random()*1.2}s;
+    `;
+    cf.appendChild(p);
+  }
+  setTimeout(() => { cf.innerHTML=''; }, 3000);
+}
+</script>
+</body>
+</html>
